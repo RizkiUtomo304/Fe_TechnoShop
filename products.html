@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - E-TechnoShop</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navbar -->
+  <header>
+    <nav class="navbar">
+      <div class="logo">E-TechnoShop</div>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="products.html" class="active">Products</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+      <!-- Hamburger Menu -->
+      <div class="hamburger" id="hamburger">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Search bar -->
+  <div class="search-container-below">
+    <input type="text" id="searchInput" placeholder="Cari produk..." class="search-bar">
+  </div>
+
+  <!-- Products Section -->
+  <section class="products">
+    <div class="container">
+      <h1>Our Products</h1>
+      <div class="product-grid" id="product-grid">
+        <div class="loading">Memuat produk...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>E-TechnoShop</h3>
+          <p>Solusi e-commerce terpercaya untuk kebutuhan teknologi Anda.</p>
+          <div class="social-links">
+            <a href="#">📘 Facebook</a>
+            <a href="#">📷 Instagram</a>
+            <a href="#">✉ Twitter</a>
+          </div>
+        </div>
+        <div class="footer-section">
+          <h3>Kontak Kami</h3>
+          <p>📍 Jl. Teknologi No. 123, Jakarta</p>
+          <p>📞 +62 21 1234 5678</p>
+          <p>✉ info@etechnoshop.com</p>
+        </div>
+        <div class="footer-section">
+          <h3>Layanan</h3>
+          <ul>
+            <li><a href="#">Bantuan</a></li>
+            <li><a href="#">Pengembalian</a></li>
+            <li><a href="#">Garansi</a></li>
+            <li><a href="#">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 E-TechnoShop. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const hamburger = document.getElementById("hamburger");
+    const navLinks = document.getElementById("nav-links");
+    const productGrid = document.getElementById('product-grid');
+    const searchInput = document.getElementById('searchInput');
+
+    // Hamburger menu toggle
+    hamburger.addEventListener("click", () => {
+      navLinks.classList.toggle("active");
+      hamburger.classList.toggle("active");
+    });
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+        hamburger.classList.remove('active');
+      });
+    });
+
+    let allProducts = [];
+
+    // Fetch products
+    fetch('https://fakestoreapi.com/products')
+      .then(res => res.json())
+      .then(data => {
+        allProducts = data;
+        displayProducts(allProducts);
+      })
+      .catch(err => {
+        productGrid.innerHTML = '<div class="error">Gagal memuat produk.</div>';
+        console.error(err);
+      });
+
+    function displayProducts(products) {
+      productGrid.innerHTML = '';
+      if (products.length === 0) {
+        productGrid.innerHTML = '<div class="error">Produk tidak ditemukan.</div>';
+        return;
+      }
+      products.forEach(product => {
+        const formattedPrice = new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          minimumFractionDigits: 0
+        }).format(product.price * 15000);
+
+        const productCard = document.createElement('div');
+        productCard.className = 'product-card';
+        productCard.innerHTML = `
+          <img src="${product.image}" alt="${product.title}">
+          <h3>${product.title.length > 30 ? product.title.substring(0,30)+'...' : product.title}</h3>
+          <p>${product.description.length > 60 ? product.description.substring(0,60)+'...' : product.description}</p>
+          <span>${formattedPrice}</span>
+          <button class="add-to-cart">Lihat Detail</button>
+        `;
+        productGrid.appendChild(productCard);
+      });
+    }
+
+    // Search realtime
+    searchInput.addEventListener('input', (e) => {
+      const term = e.target.value.toLowerCase();
+      const filtered = allProducts.filter(p => p.title.toLowerCase().includes(term));
+      displayProducts(filtered);
+    });
+  </script>
+</body>
+</html>
